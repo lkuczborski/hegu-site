@@ -1,0 +1,204 @@
+@font-face {
+  font-family: "Hegu Hand";
+  src: local("Noteworthy-Light"), local("Noteworthy Light"), local("BradleyHandITCTT-Bold"), url("assets/caveat.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  font-family: "Hegu Hand", cursive;
+  color: #293b33;
+  background: #c3d1db;
+  overscroll-behavior: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+button, input { color: inherit; font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid #345c51; outline-offset: 4px; }
+.butter { --paper: #f5df8d; }
+.rose { --paper: #f1b5b5; }
+.sage { --paper: #bdd3ad; }
+.sky { --paper: #adcedd; }
+.lilac { --paper: #ccbce3; }
+
+.desk {
+  isolation: isolate;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+.desk::before, .stacked body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #c3d1db url("assets/coastal-mist.jpg") center / cover no-repeat;
+}
+.layout {
+  --size: min(440px, 60svh, 64vw);
+  display: grid;
+  grid-template-columns: var(--size) auto;
+  grid-template-areas: "stack nav" "beta .";
+  gap: clamp(35px, 6vh, 64px) clamp(28px, 8vw, 128px);
+  align-items: center;
+  padding: 30px 0;
+}
+.stack { grid-area: stack; display: grid; gap: 32px; container-type: inline-size; }
+.sheet {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.04;
+  isolation: isolate;
+  transform-origin: 35% 8%;
+}
+.sheet::before, .sheet::after { position: absolute; content: ""; pointer-events: none; z-index: -1; }
+.sheet::before {
+  inset: 2px 0 1%; border-radius: 1px 1px 44% 34% / 1px 1px 1.8% 1.6%;
+  box-shadow: 0 2px 4px #41352436;
+}
+.sheet::after {
+  inset: 65% 2% 1%; border-radius: 40%; transform: rotate(-2deg);
+  box-shadow: 0 9px 12px #493c2752, 0 17px 25px #493c2724;
+}
+.paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 15% 11% 8%;
+  border-radius: 1.5px 1.5px 45% 36% / 1.5px 1.5px 1.7% 1.4%;
+  background: url("assets/grain.svg"),
+    linear-gradient(to bottom, #ffffff23, transparent 14%, #39270407 19%, transparent 29%, transparent 85%, #ffffff20 98%, #48372112),
+    var(--paper);
+  box-shadow: inset 0 1px 0 #fff6, inset 0 -1px 0 #63513920;
+  font-size: 6.1cqw;
+  line-height: 1.37;
+}
+h2, p { margin: 0; font-weight: 400; }
+h2 { font-size: 11.4cqw; line-height: 1.14; letter-spacing: -.035em; }
+h2 + p { margin-top: 6%; }
+.cover { display: flex; flex-direction: column; justify-content: space-between; padding: 13% 10% 10%; }
+.app-icon { display: block; width: 29cqw; height: auto; align-self: center; filter: drop-shadow(0 .7cqw 1cqw #382d1e31); }
+.origin { font-size: 5.9cqw; line-height: 1.35; }
+.origin [lang] { font-family: "Hiragino Mincho ProN", serif; font-size: .78em; }
+nav { grid-area: nav; justify-self: start; display: grid; gap: 6px; align-self: center; }
+nav a {
+  display: flex; align-items: center; gap: .65em; padding: 5px 0;
+  min-height: 40px; font-size: clamp(18px, 2vw, 25px); line-height: 1.15;
+  text-decoration: none; color: #273c35;
+}
+nav a::before {
+  content: ""; width: .8em; height: 1em; background: var(--paper);
+  border-radius: 1px; box-shadow: inset 0 0 0 1px #0000000d, 0 1px 2px #4133212b;
+  transform: rotate(-5deg); transition: transform 180ms;
+}
+nav a[aria-current], nav a:hover { color: #1e3127; text-decoration: underline; text-underline-offset: .19em; text-decoration-thickness: 1px; }
+nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
+.beta {
+  grid-area: beta;
+  justify-self: center;
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: #315347;
+  color: #fbf9f3;
+  box-shadow: inset 0 1px 0 #ffffff24, 0 2px 4px #293b331c;
+  font: 550 15px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-decoration: none;
+}
+.beta:hover { background: #29483c; }
+.beta:active { background: #213c32; }
+.keys { margin-top: 8%; }
+.sample { margin-top: 8%; text-align: center; }
+.swatches { display: flex; justify-content: center; }
+.swatches button {
+  position: relative; border: 0; padding: 0; width: 13cqw; height: 14cqw; background: transparent;
+}
+.swatches button::before {
+  content: ""; position: absolute; inset: 12% 12% 18%;
+  background: linear-gradient(#fff3, transparent 24%, #fff1 93%, #0001), var(--paper);
+  border: 1px solid #293b3330; border-radius: 1px 1px 4% 5%;
+  box-shadow: 0 2px 3px #44372445; transform: rotate(-4deg);
+}
+.swatches button:nth-child(even)::before { transform: rotate(4deg); }
+.swatches button[aria-pressed="true"]::before { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.keys { display: flex; align-items: stretch; gap: .25em; }
+kbd { font: inherit; border: 1px solid #293b3366; border-bottom-width: 2px; padding: 0 .36em; border-radius: 4px; }
+.fan { position: relative; display: block; margin: 19% auto 0; width: 55%; height: 30%; border: none; background: transparent; }
+.fan i { position: absolute; width: 56%; height: 95%; left: 20%; top: 3%; background: #f1b5b5; box-shadow: 0 2px 3px #443f394d; transform: rotate(-9deg); transition: transform 280ms ease; }
+.fan i:nth-child(2) { background: #bdd3ad; transform: rotate(7deg); }
+.fan i:last-child { background: #f5df8d; transform: rotate(-2deg); }
+.fan[aria-expanded="true"] i:first-child { transform: translateX(-36%) rotate(-22deg); }
+.fan[aria-expanded="true"] i:nth-child(2) { transform: translateX(36%) rotate(19deg); }
+.stacked, .stacked body { height: 100%; overflow: clip; }
+/* Keep Safari's document at the top, including when reversing the first
+   peel. Only the invisible track participates in native scrolling. */
+.stacked .desk-scroll {
+  position: fixed; inset: 0; overflow: hidden auto; overscroll-behavior: none;
+  overflow-anchor: none; scrollbar-width: none;
+}
+.stacked .desk-scroll::-webkit-scrollbar { display: none; }
+.stacked .desk-scroll::after { content: ""; display: block; height: calc(100% + var(--travel)); }
+/* The visible desk is a viewport sibling of the scroll track. Safari can
+   composite a sticky child one frame behind a fast native scroll. */
+.stacked .desk { position: fixed; inset: 0; min-height: 0; overflow: clip; pointer-events: none; }
+.stacked .desk :is(a, button) { pointer-events: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .stacked .paper :is(p, h2, .keys) { pointer-events: auto; }
+}
+.stacked .desk::before { content: none; }
+.stacked .stack { display: block; z-index: 1; aspect-ratio: 1 / 1.04; transform: rotate(-1.4deg); }
+.stacked .sheet { position: absolute; inset: 0; }
+.stacked [data-section="peel"] { transform: translate(-2.7%, 2.2%) rotate(-3.6deg); }
+.stacked [data-section="write"] { transform: translate(2.1%, 2.9%) rotate(3.2deg); }
+.stacked [data-section="stack"] { transform: translate(-2.8%, 4.7%) rotate(1.2deg); }
+.stacked [data-section="sync"] { transform: translate(2.4%, 5.8%) rotate(-1.8deg); }
+.bend { position: absolute; inset: 0; pointer-events: none; }
+.bend .paper { transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.bend .reverse, .bend .shading { position: absolute; inset: 0; will-change: opacity; }
+.bend .reverse { background: var(--paper); }
+.curl-surface, .curl-shadow { position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none; }
+.curl-shadow { opacity: .24; filter: blur(.65cqw); }
+html:not(.stacked) nav { position: sticky; top: 20px; align-self: start; }
+@media (max-width: 580px) {
+  .desk::before, .stacked body::before { background-position: 28% center; }
+  .layout { --size: min(65vw, 49svh); column-gap: 5vw; }
+  nav { gap: 1px; }
+  nav a { font-size: 18px; gap: 6px; }
+  .beta { font-size: 14px; }
+}
+@media (max-height: 440px) and (min-width: 581px) {
+  .layout { --size: 66svh; row-gap: 15px; padding: 8px 0; }
+  nav { gap: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important; }
+}
+/* The inner silhouettes are masked in paper coordinates. Their parent
+   layers keep the same blur and offset at rest and throughout a peel. */
+.stacked .sheet::before, .stacked .sheet::after { content: none; }
+.contact-shadow, .contact-shadow > div, .contact-shadow span { position: absolute; inset: 0; pointer-events: none; }
+.contact-shadow { z-index: -1; }
+.contact-shadow span { mask-image: var(--contact-mask, linear-gradient(black, black)); }
+.contact-shadow span::before { content: ""; position: absolute; }
+.contact-shadow .edge { transform: translateY(2px); filter: blur(2px); }
+.contact-shadow .edge span::before {
+  inset: 2px 0 1%; border-radius: 1px 1px 44% 34% / 1px 1px 1.8% 1.6%; background: #41352436;
+}
+.contact-shadow .bottom { transform: translateY(9px); filter: blur(6px); }
+.contact-shadow .ambient { transform: translateY(17px); filter: blur(12.5px); }
+.contact-shadow :is(.bottom, .ambient) span::before {
+  inset: 65% 2% 1%; border-radius: 40%; transform: rotate(-2deg); background: #493c2752;
+}
+.contact-shadow .ambient span::before { background: #493c2724; }
+
+.stacked .texture-stage {
+  display: block; position: fixed; left: -10000px; top: 0; transform: none;
+  visibility: hidden; pointer-events: none;
+}
+.texture-stage *, .texture-stage *::before { transition: none !important; }

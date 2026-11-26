@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c3d1db">
+  <meta name="description" content="Pull a sticky note from the edge of your Mac. Write, stack, and sync with Hegu.">
+  <title>Hegu</title>
+  <link rel="icon" href="assets/hegu-icon.png">
+  <link rel="stylesheet" href="styles.css?v=paper-over-menu">
+  <script src="paper-texture.js?v=moving-shadow" defer></script>
+  <script src="paper.js?v=fixed-desk" defer></script>
+</head>
+<body>
+  <div class="desk-scroll" tabindex="-1" aria-hidden="true"></div>
+  <main class="desk">
+    <div class="layout">
+      <div class="stack">
+        <article class="sheet butter" id="hegu" aria-label="The name Hegu">
+          <div class="paper cover">
+            <p class="origin">In Japanese, <span lang="ja">剥ぐ</span> (<span lang="ja">へぐ</span>, <i>hegu</i>) means “to peel off.” It describes taking a thin layer from a surface, like lifting bark from a branch or shaving a sliver of wood.</p>
+            <img class="app-icon" src="assets/hegu-icon.png" alt="Hegu" width="112" height="112">
+          </div>
+        </article>
+        <article class="sheet rose" id="peel" aria-labelledby="title-peel">
+          <div class="paper">
+            <h2 id="title-peel">Pick your paper.</h2>
+            <p>Five colors wait at the edge of your Mac. Pull a tab to peel off a fresh note.</p>
+            <div class="sample" hidden>
+              <div class="swatches" role="group" aria-label="Paper color">
+                <button class="butter" aria-label="Butter" aria-pressed="false"></button>
+                <button class="rose" aria-label="Rose" aria-pressed="true"></button>
+                <button class="sage" aria-label="Sage" aria-pressed="false"></button>
+                <button class="sky" aria-label="Sky" aria-pressed="false"></button>
+                <button class="lilac" aria-label="Lilac" aria-pressed="false"></button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="sheet sage" id="write" aria-labelledby="title-write">
+          <div class="paper">
+            <h2 id="title-write">Write over any app.</h2>
+            <p>Bring your notes forward. Press Escape to get back to your window.</p>
+            <div class="keys" aria-label="Control Shift Space"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>space</kbd></div>
+          </div>
+        </article>
+        <article class="sheet sky" id="stack" aria-labelledby="title-stack">
+          <div class="paper">
+            <h2 id="title-stack">Make a stack.</h2>
+            <p>Drop one note onto another. Click the stack to fan it open.</p>
+            <button class="fan" aria-label="Fan the stack" aria-expanded="false" hidden><i></i><i></i><i></i></button>
+          </div>
+        </article>
+        <article class="sheet lilac" id="sync" aria-labelledby="title-sync">
+          <div class="paper">
+            <h2 id="title-sync">On your other Mac.</h2>
+            <p>iCloud brings notes and stacks to the edge of your other screen. Each Mac keeps its own arrangement.</p>
+          </div>
+        </article>
+      </div>
+      <nav aria-label="Sections">
+        <a class="butter" href="#hegu">Hegu</a>
+        <a class="rose" href="#peel">Peel</a>
+        <a class="sage" href="#write">Write</a>
+        <a class="sky" href="#stack">Stack</a>
+        <a class="lilac" href="#sync">Sync</a>
+      </nav>
+      <a class="beta" href="https://testflight.apple.com/join/jN3yyS49">Join the Public Beta</a>
+    </div>
+  </main>
+</body>
+</html>
