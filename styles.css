@@ -20,7 +20,8 @@ button { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid #345c51; outline-offset: 4px; }
 a, button { -webkit-tap-highlight-color: transparent; }
-.tap-input :is(a, button):focus { outline-style: none; }
+.tap-input :is(a, button):focus,
+.pointer-input .overview-link:focus { outline-style: none; }
 .butter { --paper: #f5df8d; }
 .rose { --paper: #f1b5b5; }
 .sage { --paper: #bdd3ad; }
