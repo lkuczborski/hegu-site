@@ -98,8 +98,6 @@ nav a::before {
 nav a[aria-current], nav a:hover { color: #1e3127; text-decoration: underline; text-underline-offset: .19em; text-decoration-thickness: 1px; }
 nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
 .beta {
-  grid-area: beta;
-  justify-self: center;
   display: inline-grid;
   place-items: center;
   min-height: 44px;
@@ -113,6 +111,32 @@ nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
 }
 .beta:hover { background: #29483c; }
 .beta:active { background: #213c32; }
+.actions { grid-area: beta; contain: inline-size; text-align: center; }
+.actions, .page-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.overview-link { background: #f5f1e7; color: #293b33; }
+.overview-link:hover, .overview-link:active { background: #fffaf0; }
+.page-links {
+  gap: 22px; padding: 8px 16px max(12px, env(safe-area-inset-bottom));
+  color: white; background: linear-gradient(transparent, rgb(19 34 31 / 62%));
+}
+.page-links a { padding: 5px 0; font: 500 14px/1.45 system-ui, sans-serif; text-underline-offset: 3px; }
+.page-links a { text-shadow: 0 1px 3px #16231e; pointer-events: auto; }
+.page-links a:focus-visible { outline-color: currentColor; }
+.stacked .page-links { position: fixed; inset: auto 0 0; pointer-events: none; }
+#overview {
+  width: min(94vw, 1024px, calc((100svh - 110px) * 1.54)); max-height: 96svh;
+  padding: 0; border: 0; overflow: visible; background: transparent;
+}
+#overview::backdrop { background: rgb(15 31 27 / 67%); }
+#overview form { display: flex; justify-content: flex-end; }
+#overview button {
+  display: grid; place-items: center end; width: 44px; height: 44px; padding: 0;
+  border: 0; background: transparent; color: white; font: 32px/1 system-ui;
+  text-shadow: 0 1px 3px #000;
+}
+#overview button:focus-visible { outline-color: white; outline-offset: -4px; }
+.video-player { aspect-ratio: 3024 / 1964; background: #111; }
+.video-player iframe { display: block; width: 100%; height: 100%; border: 0; }
 .keys { margin-top: 8%; }
 .sample { margin-top: 8%; text-align: center; }
 .swatches { display: flex; justify-content: center; }
@@ -146,7 +170,7 @@ kbd { font: inherit; border: 1px solid #293b3366; border-bottom-width: 2px; padd
 .stacked .desk-scroll::after { content: ""; display: block; height: calc(100% + var(--travel)); }
 /* The visible desk is a viewport sibling of the scroll track. Safari can
    composite a sticky child one frame behind a fast native scroll. */
-.stacked .desk { position: fixed; inset: 0; min-height: 0; overflow: clip; pointer-events: none; }
+.stacked .desk { position: fixed; inset: 0 0 calc(38px + max(12px, env(safe-area-inset-bottom))); min-height: 0; overflow: clip; pointer-events: none; }
 .stacked .desk :is(a, button) { pointer-events: auto; }
 @media (hover: hover) and (pointer: fine) {
   .stacked .paper :is(p, h2, .keys) { pointer-events: auto; }
@@ -171,9 +195,11 @@ html:not(.stacked) nav { position: sticky; top: 20px; align-self: start; }
   nav { gap: 1px; }
   nav a { font-size: 18px; gap: 6px; }
   .beta { font-size: 14px; }
+  .actions { grid-column: 1 / -1; }
 }
 @media (max-height: 440px) and (min-width: 581px) {
-  .layout { --size: 66svh; row-gap: 15px; padding: 8px 0; }
+  .layout { --size: 55svh; row-gap: 14px; padding: 8px 0; }
+  .actions { grid-column: 1 / -1; }
   nav { gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -202,3 +228,22 @@ html:not(.stacked) nav { position: sticky; top: 20px; align-self: start; }
   visibility: hidden; pointer-events: none;
 }
 .texture-stage *, .texture-stage *::before { transition: none !important; }
+
+.info-page {
+  min-height: 100svh; padding: clamp(14px, 5vw, 64px);
+  background: #c3d1db url("assets/coastal-mist.jpg") center / cover fixed;
+  font: 16px/1.65 system-ui, sans-serif;
+}
+.info-sheet {
+  max-width: 720px; margin: 0 auto; padding: clamp(24px, 6vw, 64px);
+  background: #fcf8e9 url("assets/grain.svg"); box-shadow: 0 8px 26px #293b3333;
+  overflow-wrap: anywhere;
+}
+.info-sheet .home-link { display: inline-flex; gap: .45em; align-items: center; font: 25px "Hegu Hand", cursive; text-decoration: none; }
+.info-sheet h1, .info-sheet h2 { font-family: "Hegu Hand", cursive; font-weight: 400; line-height: 1.15; }
+.info-sheet h1 { margin: 24px 0 12px; font-size: clamp(40px, 7vw, 58px); }
+.info-sheet h2 { margin: 32px 0 6px; font-size: 30px; letter-spacing: normal; }
+.info-sheet h2 + p { margin: 0; }
+.info-sheet a { text-underline-offset: .16em; }
+.policy-date, .info-sheet footer { font-size: 14px; }
+.info-sheet footer { border-top: 1px solid #293b3333; margin-top: 36px; padding-top: 16px; }

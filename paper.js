@@ -601,7 +601,7 @@ links.forEach((link, index) => link.addEventListener('click', event => {
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey ||
       (event.shiftKey && event.key !== ' ') ||
-      event.target.closest('input,textarea,[contenteditable="true"]')) return;
+      event.target.closest('dialog,input,textarea,[contenteditable="true"]')) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     navigate(clamp((destination ?? active) + (event.key === 'ArrowRight' ? 1 : -1), last));

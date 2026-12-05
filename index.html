@@ -19,9 +19,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/hegu-icon.png">
   <link rel="apple-touch-icon" href="assets/hegu-icon.png">
-  <link rel="stylesheet" href="styles.css?v=paper-over-menu">
+  <link rel="stylesheet" href="styles.css?v=frameless">
   <script src="paper-texture.js?v=moving-shadow" defer></script>
-  <script src="paper.js?v=fixed-desk" defer></script>
+  <script src="paper.js?v=overview" defer></script>
+  <script src="overview.js" defer></script>
 </head>
 <body>
   <div class="desk-scroll" tabindex="-1" aria-hidden="true"></div>
@@ -77,8 +78,19 @@
         <a class="sky" href="#stack">Stack</a>
         <a class="lilac" href="#sync">Sync</a>
       </nav>
-      <a class="beta" href="https://testflight.apple.com/join/jN3yyS49">Join the Public Beta</a>
+      <div class="actions">
+        <a class="beta" href="https://testflight.apple.com/join/jN3yyS49">Join the Public Beta</a>
+        <a class="beta overview-link" href="https://www.youtube.com/watch?v=UfZVUcJEpA0">Watch Hegu Overview 📺</a>
+      </div>
     </div>
   </main>
+  <footer class="page-links">
+    <a href="support.html">Support</a>
+    <a href="privacy.html">Privacy Policy</a>
+  </footer>
+  <dialog id="overview" aria-label="Hegu overview">
+    <form method="dialog"><button autofocus aria-label="Close overview">×</button></form>
+    <div class="video-player"></div>
+  </dialog>
 </body>
 </html>
