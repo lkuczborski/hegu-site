@@ -627,7 +627,7 @@ function interruptTurn() {
 }
 // Only desktop controls live outside their native wheel track.
 if (!touchScreen) {
-  document.querySelector('.desk').addEventListener('wheel', event => {
+  document.querySelector('.desk-view').addEventListener('wheel', event => {
     if (event.ctrlKey || !event.deltaY) return;
     event.preventDefault();
     interruptTurn();
