@@ -110,9 +110,10 @@ function paintPaper(sheet, width, scale, grain) {
         ctx.strokeRect(-w/2+.5, -h/2+.5, w-1, h-1);
       }
       if (selected) {
-        ctx.strokeStyle = '#293b33';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(-w/2-2.5, -h/2-2.5, w+5, h+5);
+        ctx.fillStyle = style.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.5, 0, 2 * Math.PI);
+        ctx.fill();
       }
       ctx.restore();
     }

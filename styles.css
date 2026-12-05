@@ -19,6 +19,8 @@ button, input { color: inherit; font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid #345c51; outline-offset: 4px; }
+a, button { -webkit-tap-highlight-color: transparent; }
+.tap-input :is(a, button):focus { outline-style: none; }
 .butter { --paper: #f5df8d; }
 .rose { --paper: #f1b5b5; }
 .sage { --paper: #bdd3ad; }
@@ -93,13 +95,14 @@ nav a {
   display: flex; align-items: center; gap: .65em; padding: 10px 12px;
   min-height: 40px; font-size: clamp(18px, 2vw, 25px); line-height: 1.15;
   text-decoration: none; color: #273c35;
+  text-underline-offset: .19em; text-decoration-thickness: 1px;
 }
 nav a::before {
   content: ""; width: .8em; height: 1em; background: var(--paper);
   border-radius: 1px; box-shadow: inset 0 0 0 1px #0000000d, 0 1px 2px #4133212b;
   transform: rotate(-5deg); transition: transform 180ms;
 }
-nav a[aria-current], nav a:hover { color: #1e3127; text-decoration: underline; text-underline-offset: .19em; text-decoration-thickness: 1px; }
+nav a[aria-current] { color: #1e3127; text-decoration-line: underline; }
 nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
 .beta {
   display: inline-grid;
@@ -113,14 +116,18 @@ nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
   font: 550 15px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   text-decoration: none;
 }
-.beta:hover { background: #29483c; }
 .beta:active { background: #213c32; }
 .actions {
   grid-area: beta; display: grid; justify-self: center; gap: 14px;
   width: min(100%, 248px); text-align: center;
 }
 .overview-link { background: #f5f1e7; color: #293b33; }
-.overview-link:hover, .overview-link:active { background: #fffaf0; }
+.overview-link:active { background: #fffaf0; }
+@media (hover: hover) {
+  :where(html:not(.tap-input)) nav a:hover { color: #1e3127; text-decoration-line: underline; }
+  :where(html:not(.tap-input)) .beta:hover:not(:active) { background: #29483c; }
+  :where(html:not(.tap-input)) .overview-link:hover:not(:active) { background: #fffaf0; }
+}
 .page-links {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   gap: 14px; padding: 8px 16px max(14px, env(safe-area-inset-bottom));
@@ -135,13 +142,14 @@ nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
   padding: 0; border: 0; overflow: visible; background: transparent;
 }
 #overview::backdrop { background: rgb(15 31 27 / 67%); }
+#overview:focus { outline: none; }
 #overview form { display: flex; justify-content: flex-end; }
 #overview button {
-  display: grid; place-items: center end; width: 44px; height: 44px; padding: 0;
-  border: 0; background: transparent; color: white; font: 32px/1 system-ui;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: white; font: 32px/1 system-ui;
   text-shadow: 0 1px 3px #000;
 }
-#overview button:focus-visible { outline-color: white; outline-offset: -4px; }
+#overview button:focus-visible { outline-color: currentColor; outline-offset: -5px; }
 .video-player { aspect-ratio: 3024 / 1964; background: #111; }
 .video-player iframe { display: block; width: 100%; height: 100%; border: 0; }
 .keys { margin-top: 8%; }
@@ -157,7 +165,10 @@ nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
   box-shadow: 0 2px 3px #44372445; transform: rotate(-4deg);
 }
 .swatches button:nth-child(even)::before { transform: rotate(4deg); }
-.swatches button[aria-pressed="true"]::before { outline: 1.5px solid currentColor; outline-offset: 2px; }
+.swatches button[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%);
+  width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+}
 .keys { display: flex; align-items: stretch; gap: .25em; }
 kbd { font: inherit; border: 1px solid #293b3366; border-bottom-width: 2px; padding: 0 .36em; border-radius: 4px; }
 .fan { position: relative; display: block; margin: 19% auto 0; width: 55%; height: 30%; border: none; background: transparent; }
@@ -304,6 +315,14 @@ html:not(.stacked) nav { position: sticky; top: 20px; align-self: start; }
 /* The background occupies Safari's full layout viewport. Keep everything
    people read or tap in the smaller opening beside and above the bars. */
 :root.duo-cover { height: 100%; overflow: hidden; }
+/* The cover layout extends 84px beyond Safari's touch viewport. Apply the
+   gesture direction to the actual scrollport and the modal's top layer. */
+:root.duo-cover:not(.cover-zoomed),
+.duo-cover:not(.cover-zoomed) :is(body, #overview, .video-player),
+.duo-cover:not(.cover-zoomed) #overview::backdrop {
+  touch-action: pan-y pinch-zoom;
+  overscroll-behavior-x: none;
+}
 .duo-cover::before { background-position: 28% center; }
 .duo-cover body {
   position: absolute; inset: 0 auto auto 0;
@@ -328,7 +347,24 @@ html:not(.stacked) nav { position: sticky; top: 20px; align-self: start; }
   .stacked .beta { min-height: 44px; padding-block: 12px; }
 }
 .duo-cover:has(#overview[open]) body { overflow: hidden; }
-.duo-cover #overview {
-  right: calc(100% - var(--reading-width)); bottom: calc(100% - var(--reading-height));
-  max-width: calc(var(--reading-width) - 24px);
+#overview[open]:not(:modal) {
+  position: fixed; inset: 0; z-index: 2; margin: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  display: grid; place-items: center;
+  grid-template-columns: var(--reading-width, 100%) 1fr;
+  grid-template-rows: var(--reading-height, 100%) 1fr;
+  background: linear-gradient(#0f1f1bab, #0f1f1bab), var(--coast) 28% center / cover;
+}
+#overview:not(:modal) .overview-panel {
+  width: min(calc(100% - 2 * var(--page-gutter, 24px)), 1024px, calc((var(--reading-height, 100svh) - 68px) * 1.54));
+}
+/* A drag inside YouTube begins in a separate document. Give the player a
+   local scroll boundary so WebKit consumes that drag before it pans the cover. */
+.duo-cover .video-player {
+  overflow: auto; overscroll-behavior: none; scrollbar-width: none;
+}
+.duo-cover .video-player::-webkit-scrollbar { display: none; }
+.duo-cover .video-player iframe { position: sticky; top: 0; left: 0; }
+.duo-cover .video-player::after {
+  content: ""; display: block; width: calc(100% + 1px); height: 1px;
 }

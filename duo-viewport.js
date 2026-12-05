@@ -16,12 +16,6 @@
 
   function refreshCover() {
     if (!refreshPending || !root.classList.contains('duo-cover')) return;
-    const dialog = document.querySelector('dialog[open]');
-    if (dialog) {
-      // Let an active overview finish before recreating Safari's viewport.
-      dialog.addEventListener('close', refreshCover, { once: true });
-      return;
-    }
     refreshPending = false;
     const saved = { scrollTop: document.body.scrollTop };
     window.dispatchEvent(new CustomEvent('hegucoverrefresh', { detail: saved }));
@@ -45,6 +39,7 @@
     }
     const changed = root.classList.contains('duo-cover') !== closed;
     root.classList.toggle('duo-cover', closed);
+    root.classList.toggle('cover-zoomed', closed && view.scale > 1.01);
     const content = closed
       ? 'width=' + outerWidth + ', height=' + outerHeight + ', initial-scale=1, viewport-fit=cover'
       : normal;
