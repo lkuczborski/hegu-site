@@ -5,11 +5,12 @@
   font-display: swap;
 }
 :root {
+  --mist: #c3d1db;
+  --coast: url("assets/coastal-mist.jpg");
   color-scheme: light;
   font-family: "Hegu Hand", cursive;
   color: #293b33;
-  background: #c3d1db;
-  overscroll-behavior: none;
+  background: var(--mist);
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -24,19 +25,22 @@ a { color: inherit; }
 .sky { --paper: #adcedd; }
 .lilac { --paper: #ccbce3; }
 
+.desk-view { display: contents; }
 .desk {
   isolation: isolate;
   min-height: 100svh;
   display: grid;
   place-items: center;
 }
-.desk::before, .stacked body::before {
+.desk::before, .stacked body::before, .duo-cover::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: #c3d1db url("assets/coastal-mist.jpg") center / cover no-repeat;
+  background-color: var(--mist);
+  background-image: var(--coast);
+  background-position: center; background-size: cover; background-repeat: no-repeat;
 }
 .layout {
   --size: min(440px, 60svh, 64vw);
@@ -86,7 +90,7 @@ h2 + p { margin-top: 6%; }
 .origin [lang] { font-family: "Hiragino Mincho ProN", serif; font-size: .78em; }
 nav { grid-area: nav; justify-self: start; display: grid; gap: 6px; align-self: center; }
 nav a {
-  display: flex; align-items: center; gap: .65em; padding: 5px 0;
+  display: flex; align-items: center; gap: .65em; padding: 10px 12px;
   min-height: 40px; font-size: clamp(18px, 2vw, 25px); line-height: 1.15;
   text-decoration: none; color: #273c35;
 }
@@ -101,7 +105,7 @@ nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
   display: inline-grid;
   place-items: center;
   min-height: 44px;
-  padding: 10px 22px;
+  padding: 15px 26px;
   border-radius: 999px;
   background: #315347;
   color: #fbf9f3;
@@ -111,15 +115,18 @@ nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
 }
 .beta:hover { background: #29483c; }
 .beta:active { background: #213c32; }
-.actions { grid-area: beta; contain: inline-size; text-align: center; }
-.actions, .page-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.actions {
+  grid-area: beta; display: grid; justify-self: center; gap: 14px;
+  width: min(100%, 248px); text-align: center;
+}
 .overview-link { background: #f5f1e7; color: #293b33; }
 .overview-link:hover, .overview-link:active { background: #fffaf0; }
 .page-links {
-  gap: 22px; padding: 8px 16px max(12px, env(safe-area-inset-bottom));
-  color: white; background: linear-gradient(transparent, rgb(19 34 31 / 62%));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 14px; padding: 8px 16px max(14px, env(safe-area-inset-bottom));
+  color: white;
 }
-.page-links a { padding: 5px 0; font: 500 14px/1.45 system-ui, sans-serif; text-underline-offset: 3px; }
+.page-links a { padding: 9px 10px; font: 500 14px/1.45 system-ui, sans-serif; text-underline-offset: 3px; }
 .page-links a { text-shadow: 0 1px 3px #16231e; pointer-events: auto; }
 .page-links a:focus-visible { outline-color: currentColor; }
 .stacked .page-links { position: fixed; inset: auto 0 0; pointer-events: none; }
@@ -159,15 +166,31 @@ kbd { font: inherit; border: 1px solid #293b3366; border-bottom-width: 2px; padd
 .fan i:last-child { background: #f5df8d; transform: rotate(-2deg); }
 .fan[aria-expanded="true"] i:first-child { transform: translateX(-36%) rotate(-22deg); }
 .fan[aria-expanded="true"] i:nth-child(2) { transform: translateX(36%) rotate(19deg); }
-.stacked, .stacked body { height: 100%; overflow: clip; }
+.stacked, .stacked body { height: 100%; overflow: clip; overscroll-behavior: none; scrollbar-width: none; }
 /* Keep Safari's document at the top, including when reversing the first
    peel. Only the invisible track participates in native scrolling. */
 .stacked .desk-scroll {
   position: fixed; inset: 0; overflow: hidden auto; overscroll-behavior: none;
   overflow-anchor: none; scrollbar-width: none;
 }
+.stacked::-webkit-scrollbar, .stacked body::-webkit-scrollbar,
 .stacked .desk-scroll::-webkit-scrollbar { display: none; }
 .stacked .desk-scroll::after { content: ""; display: block; height: calc(100% + var(--travel)); }
+/* Pin the document and give touch gestures a native, bounce-free scrollport.
+   The spacer supplies the peel distance while the desk stays in view. */
+.stacked.touch-scroll { overflow: hidden; }
+.stacked.touch-scroll body {
+  position: absolute; inset: 0 auto auto 0;
+  width: var(--reading-width, 100%); height: var(--reading-height, 100dvh);
+  overflow: hidden auto; overscroll-behavior: none;
+}
+.stacked.touch-scroll .desk-view { display: block; position: sticky; top: 0; height: 100%; }
+.stacked.touch-scroll :is(.desk, .page-links) { position: absolute; }
+.stacked.touch-scroll .desk-scroll {
+  position: static; height: var(--travel); overflow: clip;
+}
+.stacked.touch-scroll .desk-scroll::after { content: none; }
+.stacked.touch-scroll:has(#overview[open]) body { overflow: hidden; }
 /* The visible desk is a viewport sibling of the scroll track. Safari can
    composite a sticky child one frame behind a fast native scroll. */
 .stacked .desk { position: fixed; inset: 0 0 calc(38px + max(12px, env(safe-area-inset-bottom))); min-height: 0; overflow: clip; pointer-events: none; }
@@ -202,6 +225,31 @@ html:not(.stacked) nav { position: sticky; top: 20px; align-self: start; }
   .actions { grid-column: 1 / -1; }
   nav { gap: 0; }
 }
+@media (max-width: 980px) {
+  :root { --page-gutter: 24px; }
+  .desk, .page-links {
+    padding-inline: max(var(--page-gutter), env(safe-area-inset-left))
+      max(var(--page-gutter), env(safe-area-inset-right));
+  }
+  html:not(.stacked) .layout {
+    max-width: 100%; grid-template-columns: minmax(0, var(--size)) max-content;
+  }
+  .stacked .desk { padding-block: max(8px, env(safe-area-inset-top)) 4px; }
+  .stacked .layout {
+    --size: min(64vw, 52svh, 500px);
+    width: 100%; padding: 0;
+    grid-template-columns: 1fr minmax(0, var(--size)) max-content 1fr;
+    grid-template-areas: ". stack nav ." "beta beta beta beta";
+    justify-content: center;
+    row-gap: clamp(46px, 8svh, 76px);
+    column-gap: 0;
+  }
+  /* The rotated sheets extend a little beyond their grid column. */
+  .stacked .stack { margin-inline-start: 4%; }
+  .stacked nav { gap: 3px; margin-inline-start: clamp(28px, 7vw, 60px); }
+  .stacked nav a { min-height: 46px; }
+  .stacked .actions { grid-area: beta; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before { transition: none !important; }
 }
@@ -230,8 +278,13 @@ html:not(.stacked) nav { position: sticky; top: 20px; align-self: start; }
 .texture-stage *, .texture-stage *::before { transition: none !important; }
 
 .info-page {
-  min-height: 100svh; padding: clamp(14px, 5vw, 64px);
-  background: #c3d1db url("assets/coastal-mist.jpg") center / cover fixed;
+  --gutter: clamp(var(--page-gutter, 14px), 5vw, 64px);
+  min-height: 100svh;
+  padding: max(var(--gutter), env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  background-color: var(--mist);
+  background-image: var(--coast);
+  background-position: center; background-size: cover; background-attachment: fixed;
   font: 16px/1.65 system-ui, sans-serif;
 }
 .info-sheet {
@@ -247,3 +300,35 @@ html:not(.stacked) nav { position: sticky; top: 20px; align-self: start; }
 .info-sheet a { text-underline-offset: .16em; }
 .policy-date, .info-sheet footer { font-size: 14px; }
 .info-sheet footer { border-top: 1px solid #293b3333; margin-top: 36px; padding-top: 16px; }
+
+/* The background occupies Safari's full layout viewport. Keep everything
+   people read or tap in the smaller opening beside and above the bars. */
+:root.duo-cover { height: 100%; overflow: hidden; }
+.duo-cover::before { background-position: 28% center; }
+.duo-cover body {
+  position: absolute; inset: 0 auto auto 0;
+  width: var(--reading-width); height: var(--reading-height); min-height: 0;
+  overflow: hidden auto; overscroll-behavior: contain;
+}
+.duo-cover :is(body, .desk)::before { content: none; }
+.duo-cover .info-page { background: transparent; }
+.duo-cover .layout { --size: min(calc(var(--reading-width) * .62), 52svh); }
+@media (max-height: 500px) and (min-width: 500px) {
+  .stacked .desk {
+    inset-block-end: calc(50px + max(14px, env(safe-area-inset-bottom)));
+    padding-block: max(4px, env(safe-area-inset-top)) 0;
+  }
+  .stacked .layout {
+    --size: min(45vw, calc((var(--reading-height, 100svh) - 198px) / 1.1));
+    padding-block: 0; row-gap: 28px;
+  }
+  .stacked nav { gap: 0; }
+  .stacked nav a { min-height: 34px; padding-block: 6px; }
+  .stacked .actions { gap: 10px; }
+  .stacked .beta { min-height: 44px; padding-block: 12px; }
+}
+.duo-cover:has(#overview[open]) body { overflow: hidden; }
+.duo-cover #overview {
+  right: calc(100% - var(--reading-width)); bottom: calc(100% - var(--reading-height));
+  max-width: calc(var(--reading-width) - 24px);
+}

@@ -14,7 +14,10 @@ let transition = null;
 let destination = null;
 let previousPosition = -1;
 
-const scrollport = document.querySelector('.desk-scroll');
+// The touch scrollport moves the peel spacer inside the stationary viewport.
+const touchScreen = matchMedia('(any-pointer: coarse)').matches;
+const wheelTrack = document.querySelector('.desk-scroll');
+const scrollport = touchScreen ? document.body : wheelTrack;
 const corners = [[0, 0], [100, 0], [100, 104], [0, 104]];
 const grips = [
   { angle: 44, radius: 14, turn: 2.64 },
@@ -67,8 +70,9 @@ shadow.className = 'curl-shadow';
 // sheet size, instead of filtering a screen-sized SVG on every scroll frame.
 const shadowInk = shadow.getContext('2d');
 
-const lightSamples = Array.from({ length: 13 }, (_, i) => {
-  const radius = .24 * Math.sqrt(i / 12), angle = i * 2.39996;
+const sampleCount = touchScreen ? 4 : 13;
+const lightSamples = Array.from({ length: sampleCount }, (_, i) => {
+  const radius = .24 * Math.sqrt(i / (sampleCount - 1)), angle = i * 2.39996;
   return [.34 + radius * Math.cos(angle), .55 + radius * Math.sin(angle)];
 });
 
@@ -85,7 +89,7 @@ async function prepareTexture(index) {
   try {
     await Promise.all([document.fonts.ready, grain.decode(), layers[0].paper.querySelector('img').decode()]);
     if (revision !== layer.revision) return;
-    const scale = Math.min(devicePixelRatio, 2);
+    const scale = Math.min(devicePixelRatio, touchScreen ? 1.5 : 2);
     const { canvas, color } = paintPaper(layer.sheet, pixelsPerUnit * 100, scale, grain);
     const { angle } = grips[index];
     const nx = Math.cos(angle * Math.PI / 180), ny = Math.sin(angle * Math.PI / 180);
@@ -180,7 +184,7 @@ function buildMesh(index) {
   const near = Math.min(...corners.map(distance)), far = Math.max(...corners.map(distance));
   // A chord of length L departs from its arc by approximately L²/(8r).
   // Budget a quarter of a device pixel at the tightest part of the roll.
-  const deviceScale = pixelsPerUnit * window.devicePixelRatio;
+  const deviceScale = pixelsPerUnit * (touchScreen ? 1 : window.devicePixelRatio);
   const spacing = Math.sqrt(8 * radius * .8 * .25 / deviceScale);
   const count = Math.ceil((far - near) / spacing);
   const pitch = (far - near) / count;
@@ -273,7 +277,7 @@ function measurePeelViewport(index) {
   const exitX = clearance(xs, width, -(a*nx+c*ny)*scale);
   const exitY = clearance(ys, height, -(b*nx+d*ny)*scale);
   // Limit bitmap memory on very large displays without reducing the drawing area.
-  const ratio = Math.min(devicePixelRatio, 2, 4096/Math.max(width,height), Math.sqrt(8e6/(width*height)));
+  const ratio = Math.min(devicePixelRatio, touchScreen ? 1.5 : 2, 4096/Math.max(width,height), Math.sqrt(8e6/(width*height)));
   return {
     surface: mesh.texture ? fit(surface, ratio) : null,
     shadow: fit(shadow, Math.min(ratio, 1.5/scale)),
@@ -534,11 +538,11 @@ function queue() {
 }
 
 function measure() {
+  const progress = previousPosition >= 0 ? previousPosition : position();
   const nextStep = Math.max(1, (scrollport.scrollHeight - scrollport.clientHeight) / last);
   if (nextStep !== step) {
     // The browser can clamp the old offset when the track shrinks. Preserve
     // the drawn pose, or the current offset if another resize preceded draw().
-    const progress = previousPosition >= 0 ? previousPosition : position();
     step = nextStep;
     scrollport.scrollTop = Math.round(step * progress);
   }
@@ -621,39 +625,21 @@ function interruptTurn() {
   const { lower, upper, t } = transition;
   settle(t < .62 ? lower : upper);
 }
-// Most gestures hit the native track directly. Links, buttons and selectable
-// text live on the fixed desk, so route vertical input there to the same track.
-const desk = document.querySelector('.desk');
-desk.addEventListener('wheel', event => {
-  if (event.ctrlKey || !event.deltaY) return;
-  event.preventDefault();
-  interruptTurn();
-  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scrollport.clientHeight : 1;
-  scrollport.scrollTop += event.deltaY * unit;
-}, { passive: false });
-let touchDrag = null;
-desk.addEventListener('touchstart', event => {
-  const touch = event.touches[0];
-  touchDrag = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, dragging: false } : null;
-}, { passive: true });
-desk.addEventListener('touchmove', event => {
-  if (!touchDrag || event.touches.length !== 1) return;
-  const touch = event.touches[0];
-  const dy = touchDrag.y - touch.clientY;
-  if (!touchDrag.dragging) {
-    if (Math.abs(dy) < 5 || Math.abs(dy) < Math.abs(touch.clientX - touchDrag.x)) return;
+// Only desktop controls live outside their native wheel track.
+if (!touchScreen) {
+  document.querySelector('.desk').addEventListener('wheel', event => {
+    if (event.ctrlKey || !event.deltaY) return;
+    event.preventDefault();
     interruptTurn();
-    touchDrag.dragging = true;
-  }
-  event.preventDefault();
-  scrollport.scrollTop += dy;
-  touchDrag.y = touch.clientY;
-}, { passive: false });
-desk.addEventListener('touchend', () => { touchDrag = null; });
-desk.addEventListener('touchcancel', () => { touchDrag = null; });
-scrollport.addEventListener('wheel', interruptTurn, { passive: true });
-scrollport.addEventListener('touchmove', interruptTurn, { passive: true });
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scrollport.clientHeight : 1;
+    scrollport.scrollTop += event.deltaY * unit;
+  }, { passive: false });
+}
+const inputEvents = touchScreen ? window : wheelTrack;
+inputEvents.addEventListener('wheel', interruptTurn, { passive: true });
+inputEvents.addEventListener('touchmove', interruptTurn, { passive: true });
 scrollport.addEventListener('scroll', queue, { passive: true });
+window.addEventListener('heguviewportchange', measure);
 window.addEventListener('resize', measure);
 window.addEventListener('hashchange', followHash);
 window.addEventListener('pageshow', event => { if (event.persisted) followHash(); });
@@ -677,6 +663,20 @@ fan.addEventListener('click', () => {
   refreshCurl(3);
 });
 
+window.addEventListener('hegucoverrefresh', ({ detail }) => {
+  detail.progress = destination ?? position();
+  detail.swatch = swatches.findIndex(button => button.getAttribute('aria-pressed') === 'true');
+  detail.fanned = fan.getAttribute('aria-expanded') === 'true';
+});
+window.addEventListener('hegucoverrestore', ({ detail }) => {
+  if (!Number.isFinite(detail.progress)) return;
+  scrollport.scrollTop = Math.round(step * clamp(detail.progress, last));
+  const swatch = swatches[detail.swatch];
+  if (swatch?.getAttribute('aria-pressed') === 'false') swatch.click();
+  if (detail.fanned) fan.click();
+  queue();
+});
+
 // Keep real fragment targets in the static document. Once enhanced, only
 // the route controller positions the stack; native fragment scrolling would
 // otherwise reveal a transformed article inside the pinned scrollport.
@@ -686,6 +686,7 @@ for (const sheet of sheets) {
 }
 history.scrollRestoration = 'manual';
 root.style.setProperty('--travel', (last * 50) + 'svh');
+root.classList.toggle('touch-scroll', touchScreen);
 root.classList.add('stacked');
 measure();
 followHash();
