@@ -68,8 +68,10 @@ if (typeof overviewDialog.showModal === 'function') {
     youtube?.destroy();
     youtube = null;
     player.replaceChildren();
+    overviewLink.classList.add('returned-focus');
     overviewLink.focus({ preventScroll: true });
   });
+  overviewLink.addEventListener('blur', () => overviewLink.classList.remove('returned-focus'));
   window.addEventListener('hegucoverrefresh', ({ detail }) => {
     if (!overviewDialog.open) return;
     const state = youtube?.getPlayerState?.();

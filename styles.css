@@ -18,10 +18,12 @@ body { margin: 0; }
 button, input { color: inherit; font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
-:focus-visible { outline: 2px solid #345c51; outline-offset: 4px; }
 a, button { -webkit-tap-highlight-color: transparent; }
-.tap-input :is(a, button):focus,
-.pointer-input .overview-link:focus { outline-style: none; }
+:is(a, button, .desk-scroll):focus { outline: none; }
+html:not(.tap-input) :is(a, button):focus-visible:not(.returned-focus) {
+  text-decoration: underline double; text-underline-offset: .2em;
+}
+html:not(.tap-input) :is(.swatches button, .fan):focus-visible { filter: brightness(.8); }
 .butter { --paper: #f5df8d; }
 .rose { --paper: #f1b5b5; }
 .sage { --paper: #bdd3ad; }
@@ -136,7 +138,6 @@ nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
 }
 .page-links a { padding: 9px 10px; font: 500 14px/1.45 system-ui, sans-serif; text-underline-offset: 3px; }
 .page-links a { text-shadow: 0 1px 3px #16231e; pointer-events: auto; }
-.page-links a:focus-visible { outline-color: currentColor; }
 .stacked .page-links { position: fixed; inset: auto 0 0; pointer-events: none; }
 #overview {
   width: min(94vw, 1024px, calc((100svh - 110px) * 1.54)); max-height: 96svh;
@@ -150,7 +151,6 @@ nav a[aria-current]::before { transform: rotate(-9deg) scale(1.15); }
   border: 0; border-radius: 50%; background: transparent; color: white; font: 32px/1 system-ui;
   text-shadow: 0 1px 3px #000;
 }
-#overview button:focus-visible { outline-color: currentColor; outline-offset: -5px; }
 .video-player { aspect-ratio: 3024 / 1964; background: #111; }
 .video-player iframe { display: block; width: 100%; height: 100%; border: 0; }
 .keys { margin-top: 8%; }
