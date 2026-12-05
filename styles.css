@@ -187,9 +187,6 @@ kbd { font: inherit; border: 1px solid #293b3366; border-bottom-width: 2px; padd
 .stacked::-webkit-scrollbar, .stacked body::-webkit-scrollbar,
 .stacked .desk-scroll::-webkit-scrollbar { display: none; }
 .stacked .desk-scroll::after { content: ""; display: block; height: calc(100% + var(--travel)); }
-/* On desktop, controls receive clicks above the wheel track. Empty areas
-   of the desk and footer pass pointer input through to native scrolling. */
-.stacked:not(.touch-scroll) :is(.desk, .page-links) { z-index: 1; }
 /* Pin the document and give touch gestures a native, bounce-free scrollport.
    The spacer supplies the peel distance while the desk stays in view. */
 .stacked.touch-scroll { overflow: hidden; }
